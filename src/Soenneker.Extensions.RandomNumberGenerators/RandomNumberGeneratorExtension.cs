@@ -35,6 +35,9 @@ public static class RandomNumberGeneratorExtension
 
         // Rejection threshold to avoid modulo bias
         // Equivalent to: (2^64 % max)
+        if ((exclusiveMax & (exclusiveMax - 1)) == 0)
+            return rng.GetUInt64() & (exclusiveMax - 1);
+
         ulong rejectThreshold = unchecked(0UL - exclusiveMax) % exclusiveMax;
 
         while (true)
@@ -90,14 +93,6 @@ public static class RandomNumberGeneratorExtension
         Span<byte> bytes = stackalloc byte[8];
         rng.GetBytes(bytes);
 
-        return
-              (ulong)bytes[0]
-            | ((ulong)bytes[1] << 8)
-            | ((ulong)bytes[2] << 16)
-            | ((ulong)bytes[3] << 24)
-            | ((ulong)bytes[4] << 32)
-            | ((ulong)bytes[5] << 40)
-            | ((ulong)bytes[6] << 48)
-            | ((ulong)bytes[7] << 56);
+        return System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(bytes);
     }
 }
